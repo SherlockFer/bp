@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BloodPressure.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Blood Pressure Calculator</a> &gt; <a href="index.source.html" class="el_package">com.example.bp</a> &gt; <span class="el_source">BloodPressure.java</span></div><h1>BloodPressure.java</h1><pre class="source lang-java linenums">package com.example.bp;
+
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+
+public class BloodPressure {
+<span class="fc" id="L7">    public enum BPCategory {</span>
+<span class="fc" id="L8">        LOW(&quot;Low Blood Pressure&quot;),</span>
+<span class="fc" id="L9">        IDEAL(&quot;Ideal Blood Pressure&quot;),</span>
+<span class="fc" id="L10">        PRE_HIGH(&quot;Pre-High Blood Pressure&quot;),</span>
+<span class="fc" id="L11">        HIGH(&quot;High Blood Pressure&quot;);</span>
+
+        private final String displayName;
+
+<span class="fc" id="L15">        BPCategory(String displayName) {</span>
+<span class="fc" id="L16">            this.displayName = displayName;</span>
+<span class="fc" id="L17">        }</span>
+
+        public String getDisplayName() {
+<span class="fc" id="L20">            return displayName;</span>
+        }
+    }
+
+    public static final int SYSTOLIC_MIN = 70;
+    public static final int SYSTOLIC_MAX = 190;
+    public static final int DIASTOLIC_MIN = 40;
+    public static final int DIASTOLIC_MAX = 100;
+
+    @Min(value = SYSTOLIC_MIN, message = &quot;Invalid Systolic Value&quot;)
+    @Max(value = SYSTOLIC_MAX, message = &quot;Invalid Systolic Value&quot;)
+    private Integer systolic;
+
+    @Min(value = DIASTOLIC_MIN, message = &quot;Invalid Diastolic Value&quot;)
+    @Max(value = DIASTOLIC_MAX, message = &quot;Invalid Diastolic Value&quot;)
+    private Integer diastolic;
+
+<span class="fc" id="L37">    public BloodPressure() {</span>
+<span class="fc" id="L38">        this.systolic = 100;</span>
+<span class="fc" id="L39">        this.diastolic = 60;</span>
+<span class="fc" id="L40">    }</span>
+
+    public Integer getSystolic() {
+<span class="fc" id="L43">        return systolic;</span>
+    }
+
+    public void setSystolic(Integer systolic) {
+<span class="fc" id="L47">        this.systolic = systolic;</span>
+<span class="fc" id="L48">    }</span>
+
+    public Integer getDiastolic() {
+<span class="fc" id="L51">        return diastolic;</span>
+    }
+
+    public void setDiastolic(Integer diastolic) {
+<span class="fc" id="L55">        this.diastolic = diastolic;</span>
+<span class="fc" id="L56">    }</span>
+
+    public BPCategory getSystolicCategory() {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        return systolic == null ? null : categorizeSystolic(systolic);</span>
+    }
+
+    public BPCategory getDiastolicCategory() {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        return diastolic == null ? null : categorizeDiastolic(diastolic);</span>
+    }
+
+    public BPCategory getCategory() {
+<span class="fc bfc" id="L67" title="All 4 branches covered.">        if (systolic == null || diastolic == null) {</span>
+<span class="fc" id="L68">            return null;</span>
+        }
+
+<span class="fc" id="L71">        BPCategory systolicCategory = getSystolicCategory();</span>
+<span class="fc" id="L72">        BPCategory diastolicCategory = getDiastolicCategory();</span>
+
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        if (systolicCategory == BPCategory.HIGH || diastolicCategory == BPCategory.HIGH) {</span>
+<span class="fc" id="L75">            return BPCategory.HIGH;</span>
+        }
+<span class="fc bfc" id="L77" title="All 4 branches covered.">        if (systolicCategory == BPCategory.PRE_HIGH || diastolicCategory == BPCategory.PRE_HIGH) {</span>
+<span class="fc" id="L78">            return BPCategory.PRE_HIGH;</span>
+        }
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        if (systolicCategory == BPCategory.IDEAL || diastolicCategory == BPCategory.IDEAL) {</span>
+<span class="fc" id="L81">            return BPCategory.IDEAL;</span>
+        }
+<span class="fc" id="L83">        return BPCategory.LOW;</span>
+    }
+
+    private BPCategory categorizeSystolic(int value) {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (value &gt;= 140) {</span>
+<span class="fc" id="L88">            return BPCategory.HIGH;</span>
+        }
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (value &gt;= 120) {</span>
+<span class="fc" id="L91">            return BPCategory.PRE_HIGH;</span>
+        }
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (value &gt;= 90) {</span>
+<span class="fc" id="L94">            return BPCategory.IDEAL;</span>
+        }
+<span class="fc" id="L96">        return BPCategory.LOW;</span>
+    }
+
+    private BPCategory categorizeDiastolic(int value) {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (value &gt;= 90) {</span>
+<span class="fc" id="L101">            return BPCategory.HIGH;</span>
+        }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (value &gt;= 80) {</span>
+<span class="fc" id="L104">            return BPCategory.PRE_HIGH;</span>
+        }
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (value &gt;= 60) {</span>
+<span class="fc" id="L107">            return BPCategory.IDEAL;</span>
+        }
+<span class="fc" id="L109">        return BPCategory.LOW;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

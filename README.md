@@ -1,3 +1,186 @@
-# bp
-Blood Pressure Calculator
-ASP.Net Core
+# Blood Pressure Category Calculator
+
+A Maven-based Java web application that calculates a blood-pressure category from systolic and diastolic readings.
+
+The project uses Spring Boot 2.7, Java 8, Thymeleaf, Bean Validation, and JUnit 5.
+
+## Features
+
+- Accepts systolic and diastolic blood-pressure readings
+- Validates the supported reading ranges
+- Requires systolic pressure to be greater than diastolic pressure
+- Uses the highest-severity reading as the final category
+- Displays the calculated category in the browser
+- Includes JUnit tests for category calculation
+
+## Classification Rules
+
+- **Low:** systolic below 90 and diastolic below 60
+- **Ideal:** neither reading is pre-high or high
+- **Pre-High:** systolic 120–139 or diastolic 80–89
+- **High:** systolic 140 or above or diastolic 90 or above
+
+The chart uses:
+
+- **Y axis:** systolic pressure
+- **X axis:** diastolic pressure
+
+The category is selected using the highest-severity result from either reading. The readings are not averaged.
+
+Examples:
+
+- Y = 150, X = 85 (systolic 150, diastolic 85) → **High Blood Pressure** because Y/high systolic is high
+- Y = 95, X = 100 (systolic 95, diastolic 100) → **High Blood Pressure** because X/high diastolic is high
+- Y = 130, X = 95 (systolic 130, diastolic 95) → **High Blood Pressure** because X/high diastolic is high
+- Y = 125, X = 75 (systolic 125, diastolic 75) → **Pre-High Blood Pressure** because Y/high systolic is pre-high
+- Y = 115, X = 85 (systolic 115, diastolic 85) → **Pre-High Blood Pressure** because X/diastolic is pre-high
+- Y = 100, X = 55 (systolic 100, diastolic 55) → **Ideal Blood Pressure** because the systolic reading is ideal and ideal outranks low
+- Y = 100, X = 60 (systolic 100, diastolic 60) → **Ideal Blood Pressure**
+- Y = 85, X = 55 (systolic 85, diastolic 55) → **Low Blood Pressure**
+
+Here, **Y is the systolic axis** and **X is the diastolic axis**. The application compares the categories from both readings and uses the highest-severity result; it does not average the two readings.
+
+See [BP_CHART_CLASSIFICATION.md](BP_CHART_CLASSIFICATION.md) for full chart details.
+
+## Requirements
+
+- Java 8 or compatible JDK
+- Apache Maven 3.8 or later
+- Internet access for Maven dependencies on the first build
+
+## Run the Application
+
+From the project root:
+
+```sh
+mvn spring-boot:run
+```
+
+Open:
+
+```text
+http://localhost:8080
+```
+
+The default values are systolic 100 and diastolic 60.
+
+## Run Tests
+
+```sh
+mvn clean test
+```
+
+The test suite validates ideal, low, pre-high, and high classifications, including cases where one reading is more severe than the other.
+
+## Test Coverage
+
+Run the tests and generate the JaCoCo HTML report:
+
+```sh
+mvn clean test
+```
+
+Open:
+
+```text
+target/site/jacoco/index.html
+```
+
+The Maven build enforces a minimum of **85% instruction coverage** and **85% branch coverage**. If either rule is not met, `mvn clean test` fails.
+
+The report shows instruction, branch, line, method, and class coverage. JaCoCo data is written to `target/jacoco.exec` and the HTML report is generated under `target/site/jacoco`.
+
+## Build a Package
+
+```sh
+mvn clean package
+```
+
+The executable JAR is created in:
+
+```text
+target/bp-calculator-1.0.0.jar
+```
+
+Run it with:
+
+```sh
+java -jar target/bp-calculator-1.0.0.jar
+```
+
+## Project Structure
+
+```text
+src/
+├── main/
+│   ├── java/com/example/bp/
+│   │   ├── BpCalculatorApplication.java
+│   │   ├── BloodPressure.java
+│   │   └── BloodPressureController.java
+│   └── resources/
+│       ├── application.properties
+│       └── templates/index.html
+└── test/
+    └── java/com/example/bp/
+        └── BloodPressureTest.java
+```
+
+## Validation
+
+Supported ranges:
+
+- Systolic: 70–190
+- Diastolic: 40–100
+
+The application also rejects a systolic reading that is not greater than the diastolic reading.
+
+## BDD Testing
+
+Behavior-driven tests use Cucumber and Gherkin scenarios:
+
+```text
+src/test/resources/features/blood-pressure.feature
+src/test/java/com/example/bp/bdd/
+```
+
+Run all JUnit and Cucumber tests:
+
+```sh
+mvn clean test
+```
+
+## Jenkins CI/CD
+
+The repository includes a declarative `Jenkinsfile` that:
+
+1. Checks out the source code
+2. Runs Maven tests and coverage gates
+3. Executes Sonar analysis
+4. Packages the executable JAR
+5. Publishes JUnit and JaCoCo reports
+
+Configure Jenkins tools named `Maven` and `JDK8`, plus credentials `SONAR_TOKEN` and environment variable `SONAR_HOST_URL`.
+
+## Sonar Code Analysis
+
+Sonar configuration is provided in `sonar-project.properties`. Run locally when a Sonar server is available:
+
+```sh
+mvn clean verify sonar:sonar \
+  -Dsonar.host.url=http://localhost:9000 \
+  -Dsonar.login=<SONAR_TOKEN>
+```
+
+## Security Features
+
+The application includes Spring Security protection:
+
+- CSRF protection for form submissions
+- X-Frame-Options frame protection
+- X-Content-Type-Options MIME sniffing protection
+- X-XSS-Protection
+- Content-Security-Policy
+- Strict Referrer-Policy
+- Bean validation for numeric ranges and form values
+
+Production deployments should use HTTPS-only transport and environment-managed credentials.
