@@ -161,15 +161,25 @@ The repository includes a declarative `Jenkinsfile` that:
 
 Configure Jenkins tools named `Maven` and `JDK8`, plus credentials `SONAR_TOKEN` and environment variable `SONAR_HOST_URL`.
 
-## Sonar Code Analysis
+## SonarCloud Code Analysis
 
-Sonar configuration is provided in `sonar-project.properties`. Run locally when a Sonar server is available:
+The test job sends code, test, and JaCoCo coverage results to SonarCloud.
+
+Before the first analysis:
+
+1. Open https://sonarcloud.io and sign in with GitHub.
+2. Import or create project `SherlockFer_bp` in organization `SherlockFer`.
+3. Generate a SonarCloud user token.
+4. In GitHub, open **Settings → Secrets and variables → Actions**.
+5. Add secret `SONAR_TOKEN` with the SonarCloud token.
+
+The workflow runs analysis from:
 
 ```sh
-mvn clean verify sonar:sonar \
-  -Dsonar.host.url=http://localhost:9000 \
-  -Dsonar.login=<SONAR_TOKEN>
+mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar
 ```
+
+The Sonar analysis uses `target/site/jacoco/jacoco.xml` and `target/surefire-reports`.
 
 ## Security Features
 
