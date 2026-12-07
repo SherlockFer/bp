@@ -202,3 +202,28 @@ In GitHub:
 3. Paste the complete publish-profile XML contents.
 
 The workflow uses `azure/webapps-deploy@v3` to publish the Spring Boot JAR.
+
+## Blue-Green Azure Deployment
+
+The workflow deploys to the `staging` slot and swaps it into `production` after deployment.
+
+Prerequisites:
+
+1. Create an Azure App Service slot named `staging` under `bpcafermin`.
+2. Use an App Service plan that supports deployment slots, generally Standard or higher.
+3. Download the publish profile for the `staging` slot.
+4. Add GitHub secret `AZURE_WEBAPP_PUBLISH_PROFILE_STAGING` with the staging XML profile.
+
+Workflow sequence:
+
+```text
+Build and tests -> Deploy JAR to staging
+```
+
+After validation, perform the slot swap manually in Azure Portal:
+
+1. Open `bpcafermin`.
+2. Open **Deployment slots**.
+3. Select `staging`.
+4. Click **Swap**.
+5. Swap `staging` with `production`.
