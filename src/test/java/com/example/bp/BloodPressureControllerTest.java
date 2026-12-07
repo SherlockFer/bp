@@ -73,4 +73,21 @@ class BloodPressureControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("High Blood Pressure")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Highest blood-pressure level:")));
     }
+
+    @Test
+    void rejectsNullAndOutOfRangeValues() throws Exception {
+        mockMvc.perform(post("/")
+                        .with(csrf())
+                        .param("systolic", "")
+                        .param("diastolic", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("index"));
+
+        mockMvc.perform(post("/")
+                        .with(csrf())
+                        .param("systolic", "200")
+                        .param("diastolic", "120"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("index"));
+    }
 }
