@@ -184,3 +184,21 @@ The application includes Spring Security protection:
 - Bean validation for numeric ranges and form values
 
 Production deployments should use HTTPS-only transport and environment-managed credentials.
+
+## Azure Deployment
+
+On pushes to `master`, GitHub Actions builds and deploys `target/bp-calculator-1.0.0.jar` to the `bpcafermin` Azure Web App.
+
+In Azure Portal:
+
+1. Open the `bpcafermin` Web App.
+2. Select **Overview**.
+3. Click **Get publish profile** and download the profile.
+
+In GitHub:
+
+1. Open **Settings → Secrets and variables → Actions**.
+2. Create `AZURE_WEBAPP_PUBLISH_PROFILE`.
+3. Paste the complete publish-profile XML contents.
+
+The workflow uses `azure/webapps-deploy@v3` to publish the Spring Boot JAR.
