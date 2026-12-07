@@ -5,8 +5,8 @@ on:
   pull_request:
 
 jobs:
-  build:
-    name: Build application
+  build_package:
+    name: Build package
     runs-on: ubuntu-latest
 
     steps:
@@ -21,17 +21,17 @@ jobs:
           cache: maven
 
       - name: Package application
-        run: mvn --batch-mode --update-snapshots clean package -DskipTests
+        run: mvn --batch-mode clean package -DskipTests
 
-      - name: Upload application package
+      - name: Upload Maven package
         uses: actions/upload-artifact@v4
         with:
           name: bp-calculator-package
           path: target/*.jar
 
-  test:
-    name: Run JUnit and BDD tests
-    needs: build
+  unit_tests:
+    name: Run unit tests
+    needs: build_package
     runs-on: ubuntu-latest
 
     steps:
@@ -45,23 +45,20 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run tests and coverage checks
-        run: mvn --batch-mode clean test
+      - name: Run JUnit tests
+        run: mvn --batch-mode clean test -Dtest='BloodPressureTest,BloodPressureControllerTest'
 
-      - name: Upload test and coverage reports
+      - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maven-test-reports
-          path: |
-            target/surefire-reports/**
-            target/site/jacoco/**
+          name: unit-test-reports
+          path: target/surefire-reports/**
 
-  sonar:
-    name: SonarCloud analysis
-    needs: test
+  acceptance_tests:
+    name: Run acceptance tests
+    needs: unit_tests
     runs-on: ubuntu-latest
-    continue-on-error: true
 
     steps:
       - name: Checkout source
@@ -74,20 +71,24 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run SonarCloud analysis
-        if: ${{ secrets.SONAR_TOKEN != '' }}
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn --batch-mode verify org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'sherlockfer' }} -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'sherlockfer_bp' }} -Dsonar.host.url=https://sonarcloud.io -Dsonar.token=$SONAR_TOKEN
+      - name: Run Cucumber BDD acceptance tests
+        run: mvn --batch-mode clean test -Dtest=RunCucumberTest
+
+      - name: Upload acceptance test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-test-reports
+          path: target/surefire-reports/**
 
   deploy:
     name: Deploy to Azure staging
-    needs: test
+    needs: acceptance_tests
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download application package
+      - name: Download Maven package
         uses: actions/download-artifact@v4
         with:
           name: bp-calculator-package
@@ -100,3 +101,27 @@ jobs:
           slot-name: staging
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_STAGING }}
           package: target/bp-calculator-1.0.0.jar
+
+  sonar:
+    name: SonarCloud analysis
+    needs: acceptance_tests
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run SonarCloud analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn --batch-mode verify org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'sherlockfer' }} -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'sherlockfer_bp' }} -Dsonar.host.url=https://sonarcloud.io -Dsonar.token=$SONAR_TOKEN
