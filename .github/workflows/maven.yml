@@ -63,7 +63,7 @@ jobs:
         if: env.SONAR_TOKEN != ''
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn --batch-mode org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.organization=SherlockFer -Dsonar.projectKey=SherlockFer_bp -Dsonar.host.url=https://sonarcloud.io -Dsonar.token=$SONAR_TOKEN
+        run: mvn --batch-mode org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'sherlockfer' }} -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'sherlockfer_bp' }} -Dsonar.host.url=https://sonarcloud.io -Dsonar.token=$SONAR_TOKEN
 
   deploy:
     name: Deploy to Azure staging
