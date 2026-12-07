@@ -73,5 +73,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/bp-calculator:latest
-            ghcr.io/${{ github.repository_owner }}/bp-calculator:${{ github.sha }}
+            ghcr.io/sherlockfer/bp-calculator:latest
+            ghcr.io/sherlockfer/bp-calculator:${{ github.sha }}
