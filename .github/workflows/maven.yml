@@ -102,6 +102,23 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_STAGING }}
           package: target/bp-calculator-1.0.0.jar
 
+  smoke_tests:
+    name: Run smoke tests
+    needs: deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run smoke tests against Azure staging
+        env:
+          BASE_URL: https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net
+        run: k6 run ./k6/smoke.js
+
   sonar:
     name: SonarCloud analysis
     needs: acceptance_tests

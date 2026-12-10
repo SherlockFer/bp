@@ -1,0 +1,25 @@
+{
+  "name": "bp",
+  "version": "1.0.0",
+  "description": "A Maven-based Java web application that calculates a blood-pressure category from systolic and diastolic readings.",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SherlockFer/bp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SherlockFer/bp/issues"
+  },
+  "homepage": "https://github.com/SherlockFer/bp#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
