@@ -150,13 +150,14 @@ jobs:
           cache: maven
 
       - name: Set up Chrome
-        run: |
-          CHROME_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE)
-          curl -sS "https://chromedriver.storage.googleapis.com/$CHROME_VERSION/chromedriver_linux64.zip" -o /tmp/chromedriver.zip
-          unzip -q /tmp/chromedriver.zip -d /usr/local/bin/
-          chmod +x /usr/local/bin/chromedriver
-          google-chrome --version
-          chromedriver --version
+        uses: google-chrome/install-chrome@v1
 
       - name: Run Selenium tests
         run: mvn --batch-mode clean test -Dtest='BloodPressureSeleniumTest'
+
+      - name: Upload Selenium test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-test-reports
+          path: target/surefire-reports/**
