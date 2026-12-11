@@ -2,7 +2,7 @@
 
 A Maven-based Java web application that calculates a blood-pressure category from systolic and diastolic readings.
 
-The project uses Spring Boot 2.7, Java 8, Thymeleaf, Bean Validation, and JUnit 5.
+The project uses Spring Boot 2.7, Java 11, Thymeleaf, Bean Validation, and JUnit 5.
 
 ## Features
 
