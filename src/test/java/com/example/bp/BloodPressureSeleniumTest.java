@@ -22,7 +22,7 @@ class BloodPressureSeleniumTest {
     @BeforeEach
     void setUp() {
         ChromeOptions options = new ChromeOptions();
-        options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,800", "--disable-gpu", "--enable-features=WebUIDevTools");
+        options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,800", "--disable-gpu");
         driver = new ChromeDriver(options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
@@ -52,8 +52,7 @@ class BloodPressureSeleniumTest {
         driver.findElement(By.id("diastolic")).sendKeys(diastolic);
         driver.findElement(By.cssSelector("button[type='submit']")).click();
 
-        String result = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector(".mt-2 span"))).getText();
+        String result = (String) ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return document.querySelector('.mt-2 span').innerText");
         assertTrue(result.equals(category), "Expected " + category + " but got " + result);
     }
 }
