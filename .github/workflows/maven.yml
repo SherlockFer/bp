@@ -156,8 +156,6 @@ jobs:
             echo "Google Chrome could not be found, installing..."
             sudo apt-get update
             sudo apt-get install -y google-chrome-stable
-          else
-            echo "Google Chrome is already installed"
           fi
 
       - name: Run Selenium tests
