@@ -127,9 +127,32 @@ jobs:
             exit 1
           fi
 
+          echo "Token loaded: yes"
+          echo "Token length: ${#K6_CLOUD_TOKEN}"
+          echo "Token contains newline: $([[ "${K6_CLOUD_TOKEN}" == *$'\n'* ]] && echo yes || echo no)"
+          case "${K6_CLOUD_TOKEN}" in
+            glsa_*|glc_*|k6_*)
+              echo "Token prefix: recognized Grafana/k6 service-account format"
+              ;;
+            *)
+              echo "Token prefix: unrecognized format"
+              ;;
+          esac
+
+          http_code=$(curl -sS -o /tmp/k6-account.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${K6_CLOUD_TOKEN}" \
+            https://api.k6.io/v3/account || true)
+          echo "Grafana k6 account authentication HTTP status: ${http_code:-request-failed}"
+
+          project_code=$(curl -sS -o /tmp/k6-project.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${K6_CLOUD_TOKEN}" \
+            https://api.k6.io/v3/projects/8514263 || true)
+          echo "Grafana k6 project 8514263 HTTP status: ${project_code:-request-failed}"
+
           docker run --rm \
             -e BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net \
             -e "K6_CLOUD_TOKEN=${K6_CLOUD_TOKEN}" \
+            -e K6_LOG_LEVEL=debug \
             -v "$PWD/k6:/scripts:rw" \
             grafana/k6:1.4.2 \
             cloud run --summary-export=/scripts/k6-summary.json /scripts/smoke.js
