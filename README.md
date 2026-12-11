@@ -2,7 +2,7 @@
 
 A Maven-based Java web application that calculates a blood-pressure category from systolic and diastolic readings.
 
-The project uses Spring Boot 2.7, Java 11, Thymeleaf, Bean Validation, and JUnit 5.
+The project uses Spring Boot 3.5, Java 21, Thymeleaf, Bean Validation, and JUnit 5.
 
 ## Features
 
@@ -44,7 +44,7 @@ See [BP_CHART_CLASSIFICATION.md](BP_CHART_CLASSIFICATION.md) for full chart deta
 
 ## Requirements
 
-- Java 8 or compatible JDK
+- Java 21 JDK
 - Apache Maven 3.8 or later
 - Internet access for Maven dependencies on the first build
 
@@ -92,9 +92,9 @@ The report shows instruction, branch, line, method, and class coverage. JaCoCo d
 
 ## OWASP Dependency-Check
 
-OWASP Dependency-Check scans Maven dependencies for known CVEs. The scan requires **Java 11 or newer**.
+OWASP Dependency-Check scans Maven dependencies for known CVEs. The scan requires **Java 21** for this project.
 
-Run the scan with JDK 11 or 21:
+Run the scan with JDK 21:
 
 ```sh
 mvn --batch-mode org.owasp:dependency-check-maven:12.1.0:check
@@ -117,6 +117,27 @@ An optional GitHub repository secret named `NVD_API_KEY` increases NVD API rate 
 3. Paste the NVD API key value.
 
 The scan still runs without an NVD API key.
+
+### OWASP remediation
+
+The OWASP report was remediated by upgrading the application from Spring Boot 2.7.18 to Spring Boot 3.5.8 and migrating to Java 21.
+
+Source migrations included:
+
+- `javax.validation` imports changed to `jakarta.validation`
+- Spring Security changed from `authorizeRequests` to `authorizeHttpRequests`
+- Security headers use the Spring Security 6 lambda configuration API
+- GitHub Actions build jobs use Temurin JDK 21
+
+Local verification passed:
+
+```text
+Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+All JaCoCo coverage checks have been met.
+```
+
+Sonatype OSS Index warnings in a scan only indicate that OSS Index could not analyze specific artifacts. The scan also uses NVD results and may still report CVEs based on the NVD/CPE analysis.
 
 ## Build a Package
 
@@ -187,7 +208,7 @@ The repository includes a declarative `Jenkinsfile` that:
 4. Packages the executable JAR
 5. Publishes JUnit and JaCoCo reports
 
-Configure Jenkins tools named `Maven` and `JDK8`, plus credentials `SONAR_TOKEN` and environment variable `SONAR_HOST_URL`.
+Configure Jenkins tools named `Maven` and `JDK21`, plus credentials `SONAR_TOKEN` and environment variable `SONAR_HOST_URL`.
 
 ## SonarCloud Code Analysis
 

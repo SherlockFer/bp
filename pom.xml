@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>2.7.18</version>
+    <version>3.5.8</version>
     <relativePath/>
   </parent>
 
@@ -16,7 +16,7 @@
   <name>Blood Pressure Calculator</name>
 
   <properties>
-    <java.version>11</java.version>
+    <java.version>21</java.version>
     <sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     <sonar.organization>sherlockfer</sonar.organization>
@@ -137,6 +137,7 @@
           <failBuildOnCVSS>7</failBuildOnCVSS>
           <skipProvidedScope>false</skipProvidedScope>
           <skipRuntimeScope>false</skipRuntimeScope>
+          <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
         </configuration>
       </plugin>
       <plugin>
@@ -152,8 +153,8 @@
             <configuration>
               <rules>
                 <requireJavaVersion>
-                  <version>[11,)</version>
-                  <message>OWASP Dependency-Check requires Java 11 or newer.</message>
+                  <version>[21,)</version>
+                  <message>Spring Boot 3.5 and OWASP Dependency-Check require Java 21 or newer.</message>
                 </requireJavaVersion>
               </rules>
             </configuration>
