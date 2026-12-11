@@ -122,9 +122,14 @@ jobs:
         env:
           K6_CLOUD_TOKEN: ${{ secrets.K6_CLOUD_TOKEN }}
         run: |
+          if [[ -z "${K6_CLOUD_TOKEN:-}" ]]; then
+            echo "K6_CLOUD_TOKEN is missing or empty"
+            exit 1
+          fi
+
           docker run --rm \
             -e BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net \
-            -e K6_CLOUD_TOKEN \
+            -e "K6_CLOUD_TOKEN=${K6_CLOUD_TOKEN}" \
             -v "$PWD/k6:/scripts:rw" \
             grafana/k6:1.4.2 \
             cloud run --summary-export=/scripts/k6-summary.json /scripts/smoke.js
