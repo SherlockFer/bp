@@ -51,6 +51,7 @@ class BloodPressureSeleniumTest {
         driver.findElement(By.id("diastolic")).clear();
         driver.findElement(By.id("diastolic")).sendKeys(diastolic);
         driver.findElement(By.cssSelector("button[type='submit']")).click();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.cssSelector(".mt-2 span"), category));
 
         String result = (String) ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return document.querySelector('.mt-2 span').innerText");
         assertTrue(result.equals(category), "Expected " + category + " but got " + result);
