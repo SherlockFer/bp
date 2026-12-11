@@ -159,7 +159,7 @@ jobs:
           fi
 
       - name: Run Selenium tests
-        run: mvn --batch-mode clean test -Dtest='BloodPressureSeleniumTest' -DbaseUrl=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net
+        run: mvn --batch-mode clean test -Dtest='BloodPressureSeleniumTest' -DbaseUrl=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net -Djacoco.skip=true
 
       - name: Upload Selenium test reports
         if: always()
