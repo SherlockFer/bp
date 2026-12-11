@@ -119,9 +119,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run smoke tests against Azure staging
+        env:
+          K6_CLOUD_TOKEN: ${{ secrets.K6_CLOUD_TOKEN }}
         run: |
           docker run --rm \
             -e BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net \
+            -e K6_CLOUD_TOKEN \
             -v "$PWD/k6:/scripts:rw" \
             grafana/k6:1.4.2 \
             run --summary-export=/scripts/k6-summary.json /scripts/smoke.js

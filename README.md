@@ -237,3 +237,57 @@ After validation, perform the slot swap manually in Azure Portal:
 3. Select `staging`.
 4. Click **Swap**.
 5. Swap `staging` with `production`.
+
+## k6 Performance Testing
+
+The repository includes HTTP load and browser smoke tests under `k6/`:
+
+- `k6/smoke.js` sends GET requests to the calculator page and checks the HTTP status and page content.
+- `k6/browser-smoke.js` opens Chromium, enters `125` and `75`, submits the form, and verifies the **Pre-High Blood Pressure** result.
+
+### Run the HTTP load test
+
+1. Install k6 and Grafana Cloud k6 from https://grafana.com/docs/k6/latest/set-up/install-k6/.
+2. Authenticate k6 for Grafana Cloud:
+
+```sh
+k6 login cloud
+```
+
+3. From the project root, run the test locally:
+
+```sh
+BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net k6 run k6/smoke.js
+```
+
+4. To run and display the result in Grafana Cloud:
+
+```sh
+BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net k6 cloud k6/smoke.js
+```
+
+The load pattern increases to 20 virtual users, holds them for one minute, and reduces them to zero over one minute. The thresholds require less than 1% failed requests and a 95th-percentile response time below 300 ms.
+
+### Run the browser smoke test
+
+```sh
+BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net k6 run k6/browser-smoke.js
+```
+
+The browser test passes when every check succeeds and the submitted result is `Pre-High Blood Pressure`.
+
+### Recorded performance result
+
+A Grafana Cloud k6 test run of `k6/smoke.js` completed successfully with the following result:
+
+| Metric | Result | Threshold/Goal |
+|---|---:|---|
+| Requests made | 797 | N/A |
+| HTTP failures | 0 | Below 1% |
+| Peak request rate | 6.67 requests/second | N/A |
+| Average request rate | 3.9 requests/second | N/A |
+| 95th-percentile response time | 105 ms | Below 300 ms |
+| Virtual users | 20 | Test peak |
+| Test duration | 3 minutes | 1m ramp up, 1m hold, 1m ramp down |
+
+The run passed the configured error-rate and response-time thresholds, so the staging application remained stable at the test load.
