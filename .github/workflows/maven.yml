@@ -127,7 +127,7 @@ jobs:
             -e K6_CLOUD_TOKEN \
             -v "$PWD/k6:/scripts:rw" \
             grafana/k6:1.4.2 \
-            run --summary-export=/scripts/k6-summary.json /scripts/smoke.js
+            cloud run --summary-export=/scripts/k6-summary.json /scripts/smoke.js
 
       - name: Upload k6 report
         if: always()
