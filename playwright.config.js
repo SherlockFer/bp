@@ -5,7 +5,7 @@ module.exports = defineConfig({
   timeout: 30_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
-  reporter: [['list']],
+  reporter: [['list'], ['html', { outputFolder: 'test-results', open: 'never' }]],
   use: {
     baseURL: process.env.BASE_URL || 'https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net',
     headless: true,
