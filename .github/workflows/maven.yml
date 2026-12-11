@@ -134,7 +134,7 @@ jobs:
           path: k6/k6-summary.json
 
   browser_tests:
-    name: Run Playwright browser tests
+    name: Run Selenium browser tests
     needs: smoke_tests
     runs-on: ubuntu-latest
 
@@ -142,28 +142,12 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
-          node-version: '22'
-          cache: npm
+          distribution: temurin
+          java-version: '21'
+          cache: maven
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright tests
-        env:
-          BASE_URL: https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net
-        run: npm test
-
-      - name: Upload Playwright test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-test-reports
-          path: |
-            playwright-report/**
-            test-results/**
+      - name: Run Selenium tests
+        run: mvn --batch-mode clean test -Dtest='SeleniumTest'
