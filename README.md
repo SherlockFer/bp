@@ -90,6 +90,34 @@ The Maven build enforces a minimum of **85% instruction coverage** and **85% bra
 
 The report shows instruction, branch, line, method, and class coverage. JaCoCo data is written to `target/jacoco.exec` and the HTML report is generated under `target/site/jacoco`.
 
+## OWASP Dependency-Check
+
+OWASP Dependency-Check scans Maven dependencies for known CVEs. The scan requires **Java 11 or newer**.
+
+Run the scan with JDK 11 or 21:
+
+```sh
+mvn --batch-mode org.owasp:dependency-check-maven:12.1.0:check
+```
+
+The Maven build fails when a dependency has a CVSS score of 7.0 or higher. Reports are generated in:
+
+```text
+target/dependency-check-report.html
+target/dependency-check-report.xml
+target/dependency-check-report.json
+```
+
+GitHub Actions also runs the dependency scan and uploads the reports as the `owasp-dependency-check-report` artifact.
+
+An optional GitHub repository secret named `NVD_API_KEY` increases NVD API rate limits:
+
+1. Open **GitHub repository → Settings → Secrets and variables → Actions**.
+2. Create repository secret `NVD_API_KEY`.
+3. Paste the NVD API key value.
+
+The scan still runs without an NVD API key.
+
 ## Build a Package
 
 ```sh
@@ -240,54 +268,82 @@ After validation, perform the slot swap manually in Azure Portal:
 
 ## k6 Performance Testing
 
-The repository includes HTTP load and browser smoke tests under `k6/`:
+The repository contains two k6 tests:
 
-- `k6/smoke.js` sends GET requests to the calculator page and checks the HTTP status and page content.
-- `k6/browser-smoke.js` opens Chromium, enters `125` and `75`, submits the form, and verifies the **Pre-High Blood Pressure** result.
+- `k6/smoke.js` performs an HTTP load test and sends the results to Grafana k6 Cloud.
+- `k6/browser-smoke.js` performs a single-browser Chromium smoke test.
 
-### Run the HTTP load test
+### Grafana k6 Cloud setup
 
-1. Install k6 and Grafana Cloud k6 from https://grafana.com/docs/k6/latest/set-up/install-k6/.
-2. Authenticate k6 for Grafana Cloud:
+1. Open Grafana Cloud and select **Administration → Users and access → Service accounts**.
+2. Create or open a service account for GitHub Actions.
+3. Assign the account the **Editor** role.
+4. Select **Add service account token**.
+5. Enter a token name, such as `GitHub Actions k6`, and generate the token.
+6. Copy the generated token immediately. It is a secret and will not be shown again.
+
+### Configure GitHub Actions
+
+1. Open the GitHub repository.
+2. Select **Settings → Secrets and variables → Actions**.
+3. Select **New repository secret**.
+4. Create `K6_CLOUD_TOKEN` and paste the Grafana k6 token value.
+5. Push the workflow and k6 script changes to `master`.
+
+The GitHub Actions workflow uses `grafana/k6:1.4.2` and passes the token to k6 as `K6_CLOUD_TOKEN`. The workflow deploys the application to Azure staging and then runs:
 
 ```sh
-k6 login cloud
+docker run --rm \
+  -e BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net \
+  -e "K6_CLOUD_TOKEN=${K6_CLOUD_TOKEN}" \
+  -v "$PWD/k6:/scripts:rw" \
+  grafana/k6:1.4.2 \
+  cloud run --summary-export=/scripts/k6-summary.json /scripts/smoke.js
 ```
 
-3. From the project root, run the test locally:
+The test script is assigned to Grafana k6 project `8514263` using `options.cloud`.
+
+### Run the HTTP test locally
+
+Install k6, set the environment variable, and run:
 
 ```sh
-BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net k6 run k6/smoke.js
+export BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net
+export K6_CLOUD_TOKEN="your-grafana-k6-token"
+k6 cloud run k6/smoke.js
 ```
 
-4. To run and display the result in Grafana Cloud:
+For a local-only test that does not send results to Grafana Cloud:
 
 ```sh
-BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net k6 cloud k6/smoke.js
+k6 run k6/smoke.js
 ```
 
-The load pattern increases to 20 virtual users, holds them for one minute, and reduces them to zero over one minute. The thresholds require less than 1% failed requests and a 95th-percentile response time below 300 ms.
+The load pattern ramps from zero to 20 virtual users over one minute, holds 20 users for one minute, and ramps down to zero over one minute. Thresholds require less than 1% failed requests and a 95th-percentile HTTP response time below 300 ms.
 
-### Run the browser smoke test
+### Run the browser smoke test locally
 
 ```sh
 BASE_URL=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net k6 run k6/browser-smoke.js
 ```
 
-The browser test passes when every check succeeds and the submitted result is `Pre-High Blood Pressure`.
+The browser test enters systolic `125` and diastolic `75`, submits the form, and verifies the result `Pre-High Blood Pressure`.
 
 ### Recorded performance result
 
-A Grafana Cloud k6 test run of `k6/smoke.js` completed successfully with the following result:
+A Grafana k6 Cloud run named `BPcafermin Smoke Test` finished successfully on 11 December 2026:
 
 | Metric | Result | Threshold/Goal |
 |---|---:|---|
+| Run status | Finished | Successful |
 | Requests made | 797 | N/A |
 | HTTP failures | 0 | Below 1% |
 | Peak request rate | 6.67 requests/second | N/A |
 | Average request rate | 3.9 requests/second | N/A |
 | 95th-percentile response time | 105 ms | Below 300 ms |
-| Virtual users | 20 | Test peak |
+| Virtual users | 20 peak | 20 target |
 | Test duration | 3 minutes | 1m ramp up, 1m hold, 1m ramp down |
+| Cloud Insights | No issues found | N/A |
+| k6 best practices | 100/100 | 8 good checks |
 
-The run passed the configured error-rate and response-time thresholds, so the staging application remained stable at the test load.
+The run passed both configured thresholds and reported no HTTP failures or Cloud Insights issues. The staging application remained stable under the test load.
