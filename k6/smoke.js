@@ -2,11 +2,9 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 export const options = {
-  ext: {
-    loadimpact: {
-      projectID: 8514263,
-      name: 'BPcafermin Smoke Test',
-    },
+  cloud: {
+    projectID: 8514263,
+    name: 'BPcafermin Smoke Test',
   },
   stages: [
     { duration: '1m', target: 20 },
