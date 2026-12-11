@@ -100,6 +100,14 @@ Run the scan with JDK 21:
 mvn --batch-mode org.owasp:dependency-check-maven:12.1.0:check
 ```
 
+To enable Java 21 Vector API support for the OWASP Maven JVM, set `MAVEN_OPTS` before running the scan:
+
+```sh
+export MAVEN_OPTS="--enable-preview --add-modules=jdk.incubator.vector"
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+mvn --batch-mode org.owasp:dependency-check-maven:12.1.0:check
+```
+
 The Maven build fails when a dependency has a CVSS score of 7.0 or higher. Reports are generated in:
 
 ```text
@@ -120,7 +128,7 @@ The scan still runs without an NVD API key.
 
 ### OWASP remediation
 
-The OWASP report was remediated by upgrading the application from Spring Boot 2.7.18 to Spring Boot 3.5.8 and migrating to Java 21.
+The OWASP report was remediated by upgrading the application to Spring Boot 3.5.16 and migrating to Java 21.
 
 Source migrations included:
 

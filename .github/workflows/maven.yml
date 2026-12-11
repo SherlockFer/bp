@@ -226,6 +226,7 @@ jobs:
       - name: Scan Maven dependencies
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          MAVEN_OPTS: "--enable-preview --add-modules=jdk.incubator.vector"
         run: |
           mvn --batch-mode org.owasp:dependency-check-maven:12.1.0:check \
             -DnvdApiKey="${NVD_API_KEY:-}" \
