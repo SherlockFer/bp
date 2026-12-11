@@ -36,9 +36,7 @@ class BloodPressureSeleniumTest {
 
     @Test
     void calculatesAllBloodPressureCategories() {
-        String baseUrl = System.getenv().getOrDefault(
-                "BASE_URL",
-                "https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net");
+        String baseUrl = System.getProperty("baseUrl", "https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net");
 
         assertCategory(baseUrl, "85", "55", "Low Blood Pressure");
         assertCategory(baseUrl, "100", "60", "Ideal Blood Pressure");

@@ -149,11 +149,19 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Set up Chrome
-        uses: google-chrome/install-chrome@v1
+      - name: Verify Chrome is installed
+        run: |
+          if ! command -v google-chrome &> /dev/null
+          then
+            echo "Google Chrome could not be found, installing..."
+            sudo apt-get update
+            sudo apt-get install -y google-chrome-stable
+          else
+            echo "Google Chrome is already installed"
+          fi
 
       - name: Run Selenium tests
-        run: mvn --batch-mode clean test -Dtest='BloodPressureSeleniumTest'
+        run: mvn --batch-mode clean test -Dtest='BloodPressureSeleniumTest' -DbaseUrl=https://bpcafermin-staging-awffb2ayhka8f9a9.denmarkeast-01.azurewebsites.net
 
       - name: Upload Selenium test reports
         if: always()
