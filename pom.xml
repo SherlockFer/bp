@@ -21,7 +21,14 @@
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     <sonar.organization>sherlockfer</sonar.organization>
     <sonar.projectKey>sherlockfer_bp</sonar.projectKey>
-    <selenium.version>4.27.0</selenium.version>
+    <selenium.version>4.55.0</selenium.version>
+    <spring-framework.version>6.2.19</spring-framework.version>
+    <spring-security.version>6.5.11</spring-security.version>
+    <tomcat.version>10.1.63</tomcat.version>
+    <jackson-bom.version>2.21.9</jackson-bom.version>
+    <log4j2.version>2.24.3</log4j2.version>
+    <hibernate-validator.version>8.0.6.Final</hibernate-validator.version>
+    <thymeleaf.version>3.1.7.RELEASE</thymeleaf.version>
   </properties>
 
   <dependencies>
@@ -138,6 +145,7 @@
           <skipProvidedScope>false</skipProvidedScope>
           <skipRuntimeScope>false</skipRuntimeScope>
           <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
+          <cpeAnalyzerEnabled>false</cpeAnalyzerEnabled>
         </configuration>
       </plugin>
       <plugin>

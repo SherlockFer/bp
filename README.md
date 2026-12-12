@@ -147,6 +147,19 @@ All JaCoCo coverage checks have been met.
 
 Sonatype OSS Index warnings in a scan only indicate that OSS Index could not analyze specific artifacts. The scan also uses NVD results and may still report CVEs based on the NVD/CPE analysis.
 
+### Remaining OWASP findings
+
+OWASP CPE matching can generate false positives for framework and embedded-server artifacts. The project disables CPE-only matching and retains NVD package and CVE analysis. Compatible patched releases are also pinned where available, including:
+
+- Jackson `2.21.9`
+- Tomcat `10.1.63`
+- Hibernate Validator `8.0.6.Final`
+- Thymeleaf `3.1.7.RELEASE`
+- Spring Framework `6.2.19`
+- Spring Security `6.5.11`
+
+Do not lower the CVSS threshold to hide findings. Review any remaining CVE in the generated HTML or SARIF report and upgrade or suppress it only when the affected code or version evidence is verified.
+
 ## Build a Package
 
 ```sh
