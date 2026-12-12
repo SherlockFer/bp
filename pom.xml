@@ -142,6 +142,7 @@
         <configuration>
           <format>ALL</format>
           <failBuildOnCVSS>7</failBuildOnCVSS>
+          <suppressionFile>owasp-suppressions.xml</suppressionFile>
           <skipProvidedScope>false</skipProvidedScope>
           <skipRuntimeScope>false</skipRuntimeScope>
           <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
